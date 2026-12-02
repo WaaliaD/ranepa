@@ -15,8 +15,17 @@ const escapeHtml = (value) => String(value)
   .replaceAll('"', '&quot;')
   .replaceAll("'", '&#39;');
 
+function headingId(value) {
+  return String(value)
+    .replace(/[*_`]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '');
+}
+
 function inlineMarkdown(text) {
   let result = escapeHtml(text);
+  result = result.replace(/\[\[#([^\]|]+)\|([^\]]+)\]\]/g, (_, target, label) => `<a href="#${headingId(target)}">${label}</a>`);
   result = result.replace(/`([^`]+)`/g, '<code>$1</code>');
   result = result.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   result = result.replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -55,7 +64,7 @@ function markdownToHtml(markdown) {
     const heading = line.match(/^(#{1,6})\s+(.+)$/);
     if (heading) {
       const level = heading[1].length;
-      html.push(`<h${level}>${inlineMarkdown(heading[2])}</h${level}>`);
+      html.push(`<h${level} id="${headingId(heading[2])}">${inlineMarkdown(heading[2])}</h${level}>`);
       index += 1;
       continue;
     }
@@ -152,11 +161,11 @@ function pageTemplate({ title, metadata, type, content, counterpartPath }) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${escapeHtml(metadata.subject)} — ${type === 'abstract' ? 'конспект' : 'полная транскрипция'} лекции">
   <title>${escapeHtml(title)}</title>
-  <link rel="stylesheet" href="../../assets/${stylesheetName}">
+  <link rel="stylesheet" href="../../../assets/${stylesheetName}">
 </head>
 <body>
   <a class="skip-link" href="#content">К содержанию</a>
-  <header class="site-header"><div class="header-inner"><a class="brand" href="../../index.html">Архив лекций</a><a class="back-link" href="../../index.html">Ко всем лекциям</a></div></header>
+  <header class="site-header"><div class="header-inner"><a class="brand" href="../../../index.html">Архив лекций</a><a class="back-link" href="../../../index.html">Ко всем лекциям</a></div></header>
   <main id="content" class="lecture-layout">
     <nav class="view-switch" aria-label="Версия материала">
       <a class="${type === 'abstract' ? 'active' : ''}" ${type === 'abstract' ? 'aria-current="page"' : ''} href="../abstract/index.html">Конспект</a>
@@ -168,7 +177,7 @@ function pageTemplate({ title, metadata, type, content, counterpartPath }) {
       <dl class="lecture-meta"><div><dt>Дата</dt><dd>${formatDate(metadata.date)}, ${escapeHtml(metadata.day)}</dd></div><div><dt>Время</dt><dd>${escapeHtml(metadata.start)}–${escapeHtml(metadata.end)}</dd></div><div><dt>Лекция</dt><dd>№ ${metadata.number}</dd></div></dl>
       ${content}
     </article>
-    <aside class="bottom-nav"><a href="${counterpartPath}">Открыть: ${counterpartTitle}</a><a href="../../index.html">Вернуться к списку лекций</a></aside>
+    <aside class="bottom-nav"><a href="${counterpartPath}">Открыть: ${counterpartTitle}</a><a href="../../../index.html">Вернуться к списку лекций</a></aside>
   </main>
 </body>
 </html>`;
@@ -249,14 +258,14 @@ for (const lecture of lectures) {
     title: `${lecture.subject} — конспект — ${formatDate(lecture.date)}`,
     metadata,
     type: 'abstract',
-    content: markdownToHtml(lecture.abstract.body),
+    content: markdownToHtml(lecture.abstract.body.replace(/^\s*#\s+[^\n]+\n+/, '')),
     counterpartPath: '../transcript/index.html',
   }));
   await writePage(join(outputDir, 'lectures', lecture.key, 'transcript', 'index.html'), pageTemplate({
     title: `${lecture.subject} — транскрипция — ${formatDate(lecture.date)}`,
     metadata,
     type: 'transcript',
-    content: markdownToHtml(lecture.body),
+    content: markdownToHtml(lecture.body.replace(/^\s*#\s+[^\n]+\n+/, '')),
     counterpartPath: '../abstract/index.html',
   }));
 }
