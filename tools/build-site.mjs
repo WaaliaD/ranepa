@@ -1,10 +1,12 @@
-import { mkdir, readdir, readFile, rm, writeFile, copyFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 
 const root = resolve(import.meta.dirname, '..');
 const lecturesDir = join(root, 'lectures');
 const abstractsDir = join(root, 'abstract');
 const outputDir = join(root, 'site');
+let stylesheetName = 'site.css';
 
 const escapeHtml = (value) => String(value)
   .replaceAll('&', '&amp;')
@@ -150,7 +152,7 @@ function pageTemplate({ title, metadata, type, content, counterpartPath }) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${escapeHtml(metadata.subject)} — ${type === 'abstract' ? 'конспект' : 'полная транскрипция'} лекции">
   <title>${escapeHtml(title)}</title>
-  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/${stylesheetName}">
 </head>
 <body>
   <a class="skip-link" href="#content">К содержанию</a>
@@ -182,7 +184,7 @@ function indexTemplate(subjects) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Конспекты и полные транскрипции лекций.">
   <title>Архив лекций</title>
-  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/${stylesheetName}">
 </head>
 <body>
   <header class="hero"><div class="hero-inner"><p class="eyebrow">Учебные материалы</p><h1>Архив лекций</h1><p>Выберите предмет, затем лекцию. По умолчанию открывается конспект; полная транскрипция доступна на странице лекции.</p></div></header>
@@ -237,7 +239,9 @@ const subjects = [...grouped.entries()].map(([name, subjectLectures], subjectInd
 
 await rm(outputDir, { recursive: true, force: true });
 await mkdir(join(outputDir, 'assets'), { recursive: true });
-await copyFile(join(root, 'assets', 'site.css'), join(outputDir, 'assets', 'site.css'));
+const stylesheet = await readFile(join(root, 'assets', 'site.css'));
+stylesheetName = `site.${createHash('sha256').update(stylesheet).digest('hex').slice(0, 10)}.css`;
+await writeFile(join(outputDir, 'assets', stylesheetName), stylesheet);
 await writePage(join(outputDir, 'index.html'), indexTemplate(subjects));
 for (const lecture of lectures) {
   const metadata = { ...lecture, number: lecture.number };

@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --ink: #17253b;
   --muted: #5f6d80;
   --accent: #056b74;
@@ -67,4 +67,13 @@ th { background: #edf7f7; }
 .bottom-nav { display: flex; flex-wrap: wrap; gap: .7rem 1.2rem; max-width: 900px; margin-top: 1.3rem; }
 .bottom-nav a { padding: .7rem .9rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--paper); font-weight: 700; text-decoration: none; }
 .bottom-nav a:hover { border-color: var(--accent); }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e8f0f5; --muted: #b4c3d1; --accent: #62cfc4; --accent-dark: #a6e9e2; --paper: #132435; --wash: #0a1723; --line: #2b465a; --focus: #ffd166; }
+  .hero { background: linear-gradient(125deg, #061d2b, #084a52 60%, #0b6767); }
+  .site-header { background: #061d2b; }
+  .subject-tab span { background: color-mix(in srgb, currentColor 20%, transparent); }
+  .lecture-content blockquote { color: #d3e1e9; background: #173541; border-left-color: #62cfc4; }
+  .lecture-content code { background: #21394a; }
+  th { background: #183443; }
+}
 @media (max-width: 720px) { .hero-inner { padding: 3.5rem 0 3rem; } .tabs { grid-template-columns: 1fr; } .lecture-list a { grid-template-columns: 1fr; gap: .25rem; } .lecture-open { margin-top: .3rem; } .header-inner { min-height: 4.5rem; } .lecture-content { padding: 1.25rem; } .view-switch { display: flex; width: 100%; } .view-switch a { flex: 1; text-align: center; } }
