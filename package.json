@@ -1,0 +1,10 @@
+{
+  "name": "ranepa-lecture-archive",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Статический архив конспектов и транскрипций лекций.",
+  "scripts": {
+    "build": "node tools/build-site.mjs",
+    "publish:github": "powershell -ExecutionPolicy Bypass -File tools/publish-github.ps1"
+  }
+}

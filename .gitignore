@@ -1,0 +1,5 @@
+# Результат сборки создаётся локально и в GitHub Actions.
+site/
+
+# Служебные файлы Node.js
+node_modules/
