@@ -36,7 +36,7 @@ npm run build
    npm run publish:github
    ```
 
-   При первом запуске, если ветка ещё не имеет upstream, выполните `git push -u origin main`, затем снова `npm run publish:github` при следующих обновлениях.
+   При первом запуске, если ветка ещё не имеет upstream, выполните `git push -u origin main`, затем снова `npm run publish:github` при следующих обновлениях. Скрипт учитывает безопасную проверку Git для этой рабочей папки и не меняет глобальные настройки Git.
 
 Workflow `.github/workflows/deploy-pages.yml` при каждом push в `main` строит HTML и публикует его в GitHub Pages. Адрес сайта появится в разделе **Actions** после первого успешного запуска.
 

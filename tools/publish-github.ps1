@@ -9,22 +9,23 @@ Set-Location $root
 node tools/build-site.mjs
 
 if (-not (Test-Path '.git')) {
-  throw 'Git-репозиторий не найден. Сначала выполните: git init, затем добавьте remote origin.'
+  throw 'Git repository not found. Run git init and add remote origin first.'
 }
 
-$remote = git remote get-url origin 2>$null
+$git = @('-c', "safe.directory=$root")
+$remote = & git @git remote get-url origin 2>$null
 if (-not $remote) {
-  throw 'Не настроен remote «origin». Добавьте его командой: git remote add origin <URL-репозитория-GitHub>.'
+  throw 'Remote origin is not configured. Run: git remote add origin <GitHub repository URL>.'
 }
 
-# Добавляются только материалы сайта и его настройка, а не посторонние файлы в рабочей папке.
-git add -- abstract lectures assets tools .github package.json README.md .gitignore
-$changes = git diff --cached --quiet
+# Stage only lecture materials and site configuration, not unrelated working files.
+& git @git add -- abstract lectures assets tools .github package.json README.md .gitignore
+& git @git diff --cached --quiet
 if ($LASTEXITCODE -eq 0) {
-  Write-Host 'Изменений для публикации нет.'
+  Write-Host 'No changes to publish.'
   exit 0
 }
 
-git commit -m $Message
-git push
-Write-Host 'Изменения отправлены в GitHub. GitHub Actions соберёт и опубликует Pages.'
+& git @git commit -m $Message
+& git @git push
+Write-Host 'Changes pushed. GitHub Actions will build and deploy Pages.'
