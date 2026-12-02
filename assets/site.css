@@ -26,8 +26,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline
 .eyebrow { margin: 0 0 .45rem; color: var(--accent); font-size: .82rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .hero .eyebrow { color: #a7e5e0; }
 .archive { padding: 2.25rem 0 4rem; }
-.tabs { display: flex; gap: .55rem; overflow-x: auto; padding: .3rem 0 .75rem; border-bottom: 1px solid var(--line); }
-.subject-tab { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 999px; padding: .55rem .85rem; color: var(--ink); background: var(--paper); cursor: pointer; font: inherit; font-size: .93rem; line-height: 1.25; }
+.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .55rem; padding: .3rem 0 .9rem; border-bottom: 1px solid var(--line); }
+.subject-tab { min-width: 0; border: 1px solid var(--line); border-radius: .6rem; padding: .7rem .85rem; color: var(--ink); background: var(--paper); cursor: pointer; font: inherit; font-size: .93rem; line-height: 1.25; text-align: left; }
 .subject-tab:hover, .subject-tab.active { color: #fff; border-color: var(--accent); background: var(--accent); }
 .subject-tab span { display: inline-grid; min-width: 1.45rem; place-items: center; border-radius: 50%; margin-left: .28rem; padding: .05rem .25rem; color: inherit; background: color-mix(in srgb, currentColor 16%, transparent); font-size: .78rem; }
 .subject-panel { padding-top: 1.7rem; }
@@ -67,4 +67,4 @@ th { background: #edf7f7; }
 .bottom-nav { display: flex; flex-wrap: wrap; gap: .7rem 1.2rem; max-width: 900px; margin-top: 1.3rem; }
 .bottom-nav a { padding: .7rem .9rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--paper); font-weight: 700; text-decoration: none; }
 .bottom-nav a:hover { border-color: var(--accent); }
-@media (max-width: 720px) { .hero-inner { padding: 3.5rem 0 3rem; } .lecture-list a { grid-template-columns: 1fr; gap: .25rem; } .lecture-open { margin-top: .3rem; } .header-inner { min-height: 4.5rem; } .lecture-content { padding: 1.25rem; } .view-switch { display: flex; width: 100%; } .view-switch a { flex: 1; text-align: center; } }
+@media (max-width: 720px) { .hero-inner { padding: 3.5rem 0 3rem; } .tabs { grid-template-columns: 1fr; } .lecture-list a { grid-template-columns: 1fr; gap: .25rem; } .lecture-open { margin-top: .3rem; } .header-inner { min-height: 4.5rem; } .lecture-content { padding: 1.25rem; } .view-switch { display: flex; width: 100%; } .view-switch a { flex: 1; text-align: center; } }
